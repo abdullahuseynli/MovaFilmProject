@@ -29,4 +29,8 @@ sealed interface Screen {
 
     @Serializable
     data object CreateNewPassword : Screen
+    @Serializable
+    data object Top10 : Screen
+    @Serializable
+    data object NewReleases : Screen
 }

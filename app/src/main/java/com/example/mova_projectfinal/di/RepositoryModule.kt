@@ -1,9 +1,11 @@
 package com.example.mova_projectfinal.di
 
 import com.example.mova_projectfinal.data.repository.AuthRepositoryImpl
+import com.example.mova_projectfinal.data.repository.MovieRepositoryImpl
 import com.example.mova_projectfinal.data.repository.ProfileRepositoryImpl
 import com.example.mova_projectfinal.data.repository.UserPrefsRepositoryImpl
 import com.example.mova_projectfinal.domain.repository.AuthRepository
+import com.example.mova_projectfinal.domain.repository.MovieRepository
 import com.example.mova_projectfinal.domain.repository.ProfileRepository
 import com.example.mova_projectfinal.domain.repository.UserPrefsRepository
 import dagger.Binds
@@ -27,4 +29,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindProfileRepository(impl: ProfileRepositoryImpl): ProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMovieRepository(impl: MovieRepositoryImpl): MovieRepository
 }

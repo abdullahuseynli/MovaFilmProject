@@ -12,13 +12,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mova_projectfinal.screen.LetsYouIn.LetsYouInScreen
+import com.example.mova_projectfinal.screen.explore.ExploreScreen
 import com.example.mova_projectfinal.screen.fillprofile.FillProfileScreen
 import com.example.mova_projectfinal.screen.forgotpassword.ForgotPasswordScreen
+import com.example.mova_projectfinal.screen.home.HomeScreen
 import com.example.mova_projectfinal.screen.login.LoginScreen
+import com.example.mova_projectfinal.screen.main.MainScreen
 import com.example.mova_projectfinal.screen.newpassword.CreateNewPasswordScreen
+import com.example.mova_projectfinal.screen.newreleases.NewReleasesScreen
 import com.example.mova_projectfinal.screen.onboarding.OnboardingScreen
 import com.example.mova_projectfinal.screen.register.RegisterScreen
 import com.example.mova_projectfinal.screen.splash.SplashScreen
+import com.example.mova_projectfinal.screen.top10.Top10Screen
 import com.example.mova_projectfinal.ui.theme.MovaBackground
 
 @Composable
@@ -103,6 +108,17 @@ fun NavGraph() {
             )
         }
 
+        composable<Screen.CreateNewPassword> {
+            CreateNewPasswordScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToLogin = {
+                    navController.navigate(Screen.Login) {
+                        popUpTo(Screen.LetsYouIn)
+                    }
+                }
+            )
+        }
+
         composable<Screen.FillProfile> {
             FillProfileScreen(
                 onNavigateBack = { navController.popBackStack() },
@@ -115,19 +131,23 @@ fun NavGraph() {
         }
 
         composable<Screen.Home> {
-            PlaceholderScreen("Home")
-        }
-
-        composable<Screen.CreateNewPassword> {
-            CreateNewPasswordScreen(
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToLogin = {
-                    navController.navigate(Screen.Login) {
-                        popUpTo(Screen.LetsYouIn)
-                    }
-                }
+            MainScreen(
+                onNavigateToTop10 = { navController.navigate(Screen.Top10) },
+                onNavigateToNewReleases = { navController.navigate(Screen.NewReleases) }
             )
         }
+
+        composable<Screen.Top10> {
+            Top10Screen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        composable<Screen.NewReleases> {
+            NewReleasesScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
 
 
     }
