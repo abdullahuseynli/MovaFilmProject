@@ -50,6 +50,7 @@ import com.example.mova_projectfinal.ui.theme.MovaTextSecondary
 
 @Composable
 fun ExploreScreen(
+    onNavigateToDetails: (Int) -> Unit,
     viewModel: ExploreViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -58,6 +59,7 @@ fun ExploreScreen(
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
+                is ExploreContract.Effect.NavigateToDetails -> onNavigateToDetails(effect.movieId)
                 is ExploreContract.Effect.ShowMessage ->
                     Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
             }

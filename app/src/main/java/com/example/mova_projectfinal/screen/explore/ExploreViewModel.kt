@@ -54,7 +54,9 @@ class ExploreViewModel @Inject constructor(
                 loadMovies()
             }
 
-            is ExploreContract.Intent.MovieClicked,
+            is ExploreContract.Intent.MovieClicked ->
+                sendEffect(ExploreContract.Effect.NavigateToDetails(intent.movieId))
+
             ExploreContract.Intent.FilterClicked,
             ExploreContract.Intent.NotificationsClicked ->
                 sendEffect(ExploreContract.Effect.ShowMessage("Coming soon"))

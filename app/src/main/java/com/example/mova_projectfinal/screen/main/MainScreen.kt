@@ -39,6 +39,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.mova_projectfinal.navigation.TabRoute
 import com.example.mova_projectfinal.screen.explore.ExploreScreen
 import com.example.mova_projectfinal.screen.home.HomeScreen
+import com.example.mova_projectfinal.screen.mylist.MyListScreen
 import com.example.mova_projectfinal.ui.theme.MovaBackground
 import com.example.mova_projectfinal.ui.theme.MovaRed
 import com.example.mova_projectfinal.ui.theme.MovaTextSecondary
@@ -61,11 +62,22 @@ private val bottomTabs = listOf(
 @Composable
 fun MainScreen(
     onNavigateToTop10: () -> Unit,
-    onNavigateToNewReleases: () -> Unit
-)  {
+    onNavigateToNewReleases: () -> Unit,
+    onNavigateToDetails: (Int) -> Unit
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+
+    fun navigateToTab(route: TabRoute) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -80,11 +92,19 @@ fun MainScreen(
             composable<TabRoute.Home> {
                 HomeScreen(
                     onNavigateToTop10 = onNavigateToTop10,
-                    onNavigateToNewReleases = onNavigateToNewReleases
+                    onNavigateToNewReleases = onNavigateToNewReleases,
+                    onNavigateToDetails = onNavigateToDetails
                 )
             }
-            composable<TabRoute.Explore> { ExploreScreen() }
-            composable<TabRoute.MyList> { TabPlaceholder("My List") }
+            composable<TabRoute.Explore> {
+                ExploreScreen(onNavigateToDetails = onNavigateToDetails)
+            }
+            composable<TabRoute.MyList> {
+                MyListScreen(
+                    onNavigateToDetails = onNavigateToDetails,
+                    onExploreClick = { navigateToTab(TabRoute.Explore) }
+                )
+            }
             composable<TabRoute.Download> { TabPlaceholder("Download") }
             composable<TabRoute.Profile> { TabPlaceholder("Profile") }
         }
@@ -102,15 +122,7 @@ fun MainScreen(
 
                 NavigationBarItem(
                     selected = selected,
-                    onClick = {
-                        navController.navigate(tab.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onClick = { navigateToTab(tab.route) },
                     icon = {
                         Icon(
                             imageVector = if (selected) tab.selectedIcon else tab.icon,

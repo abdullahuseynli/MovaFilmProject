@@ -18,6 +18,7 @@ import com.example.mova_projectfinal.screen.forgotpassword.ForgotPasswordScreen
 import com.example.mova_projectfinal.screen.home.HomeScreen
 import com.example.mova_projectfinal.screen.login.LoginScreen
 import com.example.mova_projectfinal.screen.main.MainScreen
+import com.example.mova_projectfinal.screen.moviedetails.MovieDetailsScreen
 import com.example.mova_projectfinal.screen.newpassword.CreateNewPasswordScreen
 import com.example.mova_projectfinal.screen.newreleases.NewReleasesScreen
 import com.example.mova_projectfinal.screen.onboarding.OnboardingScreen
@@ -133,18 +134,37 @@ fun NavGraph() {
         composable<Screen.Home> {
             MainScreen(
                 onNavigateToTop10 = { navController.navigate(Screen.Top10) },
-                onNavigateToNewReleases = { navController.navigate(Screen.NewReleases) }
+                onNavigateToNewReleases = { navController.navigate(Screen.NewReleases) },
+                onNavigateToDetails = { movieId ->
+                    navController.navigate(Screen.MovieDetails(movieId))
+                }
             )
         }
 
         composable<Screen.Top10> {
             Top10Screen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToDetails = { movieId ->
+                    navController.navigate(Screen.MovieDetails(movieId))
+                }
             )
         }
+
         composable<Screen.NewReleases> {
             NewReleasesScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToDetails = { movieId ->
+                    navController.navigate(Screen.MovieDetails(movieId))
+                }
+            )
+        }
+
+        composable<Screen.MovieDetails> {
+            MovieDetailsScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToMovie = { movieId ->
+                    navController.navigate(Screen.MovieDetails(movieId))
+                }
             )
         }
 

@@ -25,5 +25,6 @@ class ExploreContract {
 
     sealed interface Effect {
         data class ShowMessage(val message: String) : Effect
+        data class NavigateToDetails(val movieId: Int) : Effect
     }
 }

@@ -6,6 +6,8 @@ import com.example.mova_projectfinal.core.util.Resource
 import com.example.mova_projectfinal.domain.usecase.GetGenresUseCase
 import com.example.mova_projectfinal.domain.usecase.GetNewReleasesUseCase
 import com.example.mova_projectfinal.domain.usecase.GetTrendingMoviesUseCase
+import com.example.mova_projectfinal.domain.usecase.ObserveSavedMovieIdsUseCase
+import com.example.mova_projectfinal.domain.usecase.ToggleMyListUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -20,7 +22,9 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val getTrendingMovies: GetTrendingMoviesUseCase,
     private val getNewReleases: GetNewReleasesUseCase,
-    private val getGenres: GetGenresUseCase
+    private val getGenres: GetGenresUseCase,
+    private val observeSavedIds: ObserveSavedMovieIdsUseCase,
+    private val toggleMyList: ToggleMyListUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeContract.State())
@@ -31,11 +35,15 @@ class HomeViewModel @Inject constructor(
 
     init {
         load()
+        observeSaved()
     }
 
     fun onIntent(intent: HomeContract.Intent) {
         when (intent) {
             HomeContract.Intent.Retry -> load()
+
+            is HomeContract.Intent.MovieClicked ->
+                sendEffect(HomeContract.Effect.NavigateToDetails(intent.movieId))
 
             HomeContract.Intent.SeeAllTopClicked ->
                 sendEffect(HomeContract.Effect.NavigateToTop10)
@@ -43,12 +51,32 @@ class HomeViewModel @Inject constructor(
             HomeContract.Intent.SeeAllNewClicked ->
                 sendEffect(HomeContract.Effect.NavigateToNewReleases)
 
+            HomeContract.Intent.MyListClicked -> toggleBanner()
+
             HomeContract.Intent.PlayClicked,
-            HomeContract.Intent.MyListClicked,
             HomeContract.Intent.SearchClicked,
-            HomeContract.Intent.NotificationsClicked,
-            is HomeContract.Intent.MovieClicked ->
+            HomeContract.Intent.NotificationsClicked ->
                 sendEffect(HomeContract.Effect.ShowMessage("Coming soon"))
+        }
+    }
+
+    private fun observeSaved() {
+        viewModelScope.launch {
+            observeSavedIds().collect { ids ->
+                _state.update { it.copy(savedIds = ids) }
+            }
+        }
+    }
+
+    private fun toggleBanner() {
+        val banner = _state.value.banner ?: return
+        viewModelScope.launch {
+            val added = toggleMyList(banner)
+            sendEffect(
+                HomeContract.Effect.ShowMessage(
+                    if (added) "Added to My List" else "Removed from My List"
+                )
+            )
         }
     }
 

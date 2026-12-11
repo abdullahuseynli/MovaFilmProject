@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,6 +55,7 @@ import com.example.mova_projectfinal.ui.theme.MovaTextSecondary
 @Composable
 fun Top10Screen(
     onNavigateBack: () -> Unit,
+    onNavigateToDetails: (Int) -> Unit,
     viewModel: Top10ViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -63,6 +65,7 @@ fun Top10Screen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 Top10Contract.Effect.NavigateBack -> onNavigateBack()
+                is Top10Contract.Effect.NavigateToDetails -> onNavigateToDetails(effect.movieId)
                 is Top10Contract.Effect.ShowMessage ->
                     Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
             }
@@ -96,7 +99,7 @@ fun Top10Screen(
             )
         }
 
-        // Çiplər
+
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -152,9 +155,10 @@ fun Top10Screen(
                     RankedMovie(
                         rank = index + 1,
                         movie = movie,
+                        isSaved = movie.id in state.savedIds,
                         onClick = { viewModel.onIntent(Top10Contract.Intent.MovieClicked(movie.id)) },
                         onBookmarkClick = {
-                            viewModel.onIntent(Top10Contract.Intent.BookmarkClicked(movie.id))
+                            viewModel.onIntent(Top10Contract.Intent.BookmarkClicked(movie))
                         }
                     )
                 }
@@ -208,6 +212,7 @@ private fun RefreshedCard() {
 private fun RankedMovie(
     rank: Int,
     movie: Movie,
+    isSaved: Boolean,
     onClick: () -> Unit,
     onBookmarkClick: () -> Unit
 ) {
@@ -235,9 +240,9 @@ private fun RankedMovie(
                 modifier = Modifier.size(28.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.BookmarkBorder,
-                    contentDescription = "Add to My List",
-                    tint = Color.White
+                    imageVector = if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                    contentDescription = if (isSaved) "Remove from My List" else "Add to My List",
+                    tint = if (isSaved) MovaRed else Color.White
                 )
             }
         }

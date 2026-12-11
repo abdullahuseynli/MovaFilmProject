@@ -5,4 +5,5 @@ import com.example.mova_projectfinal.domain.model.UserProfile
 
 interface ProfileRepository {
     suspend fun saveProfile(profile: UserProfile): Resource<Unit>
+    suspend fun getProfile(): Resource<UserProfile?>
 }

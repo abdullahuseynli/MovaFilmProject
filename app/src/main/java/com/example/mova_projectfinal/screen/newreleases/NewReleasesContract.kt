@@ -35,6 +35,7 @@ class NewReleasesContract {
 
     sealed interface Effect {
         data object NavigateBack : Effect
+        data class NavigateToDetails(val movieId: Int) : Effect
         data class ShowMessage(val message: String) : Effect
     }
 }

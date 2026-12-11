@@ -10,19 +10,21 @@ class Top10Contract {
         val selectedGenreId: Int? = null,
         val movies: List<Movie> = emptyList(),
         val isLoading: Boolean = true,
-        val error: String? = null
+        val error: String? = null,
+        val savedIds: Set<Int> = emptySet()
     )
 
     sealed interface Intent {
         data class GenreSelected(val genreId: Int?) : Intent
         data object Retry : Intent
         data class MovieClicked(val movieId: Int) : Intent
-        data class BookmarkClicked(val movieId: Int) : Intent
+        data class BookmarkClicked(val movie: Movie) : Intent
         data object BackClicked : Intent
     }
 
     sealed interface Effect {
         data object NavigateBack : Effect
+        data class NavigateToDetails(val movieId: Int) : Effect
         data class ShowMessage(val message: String) : Effect
     }
 }

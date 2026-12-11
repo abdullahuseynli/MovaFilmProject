@@ -42,7 +42,7 @@ class NewReleasesViewModel @Inject constructor(
                 sendEffect(NewReleasesContract.Effect.NavigateBack)
 
             is NewReleasesContract.Intent.MovieClicked ->
-                sendEffect(NewReleasesContract.Effect.ShowMessage("Coming soon"))
+                sendEffect(NewReleasesContract.Effect.NavigateToDetails(intent.movieId))
         }
     }
 

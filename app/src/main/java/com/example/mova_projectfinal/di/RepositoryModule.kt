@@ -1,12 +1,18 @@
 package com.example.mova_projectfinal.di
 
 import com.example.mova_projectfinal.data.repository.AuthRepositoryImpl
+import com.example.mova_projectfinal.data.repository.CommentRepositoryImpl
 import com.example.mova_projectfinal.data.repository.MovieRepositoryImpl
+import com.example.mova_projectfinal.data.repository.MyListRepositoryImpl
 import com.example.mova_projectfinal.data.repository.ProfileRepositoryImpl
+import com.example.mova_projectfinal.data.repository.RatingRepositoryImpl
 import com.example.mova_projectfinal.data.repository.UserPrefsRepositoryImpl
 import com.example.mova_projectfinal.domain.repository.AuthRepository
+import com.example.mova_projectfinal.domain.repository.CommentRepository
 import com.example.mova_projectfinal.domain.repository.MovieRepository
+import com.example.mova_projectfinal.domain.repository.MyListRepository
 import com.example.mova_projectfinal.domain.repository.ProfileRepository
+import com.example.mova_projectfinal.domain.repository.RatingRepository
 import com.example.mova_projectfinal.domain.repository.UserPrefsRepository
 import dagger.Binds
 import dagger.Module
@@ -33,4 +39,16 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindMovieRepository(impl: MovieRepositoryImpl): MovieRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCommentRepository(impl: CommentRepositoryImpl): CommentRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRatingRepository(impl: RatingRepositoryImpl): RatingRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMyListRepository(impl: MyListRepositoryImpl): MyListRepository
 }

@@ -6,6 +6,7 @@ import com.example.mova_projectfinal.data.mapper.toDomain
 import com.example.mova_projectfinal.data.remote.TmdbApi
 import com.example.mova_projectfinal.domain.model.Genre
 import com.example.mova_projectfinal.domain.model.Movie
+import com.example.mova_projectfinal.domain.model.MovieDetails
 import com.example.mova_projectfinal.domain.repository.MovieRepository
 import javax.inject.Inject
 
@@ -31,5 +32,9 @@ class MovieRepositoryImpl @Inject constructor(
 
     override suspend fun getGenres(): Resource<List<Genre>> = safeApiCall {
         api.getGenres().genres.map { it.toDomain() }
+    }
+
+    override suspend fun getMovieDetails(movieId: Int): Resource<MovieDetails> = safeApiCall {
+        api.getMovieDetails(movieId).toDomain()
     }
 }

@@ -40,4 +40,32 @@ class ProfileRepositoryImpl @Inject constructor(
             Resource.Error("Could not save your profile. Please try again")
         }
     }
+
+    override suspend fun getProfile(): Resource<UserProfile?> {
+        val uid = auth.currentUser?.uid
+            ?: return Resource.Error("You are not signed in")
+
+        return try {
+            val doc = firestore.collection("users").document(uid).get().await()
+            if (!doc.exists()) {
+                Resource.Success(null)
+            } else {
+                Resource.Success(
+                    UserProfile(
+                        fullName = doc.getString("fullName").orEmpty(),
+                        nickname = doc.getString("nickname").orEmpty(),
+                        email = doc.getString("email").orEmpty(),
+                        phone = doc.getString("phone").orEmpty(),
+                        gender = doc.getString("gender").orEmpty()
+                    )
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseNetworkException) {
+            Resource.Error("No internet connection")
+        } catch (e: Exception) {
+            Resource.Error("Could not load your profile")
+        }
+    }
 }

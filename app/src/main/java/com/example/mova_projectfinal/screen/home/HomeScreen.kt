@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
@@ -64,6 +65,7 @@ import com.example.mova_projectfinal.ui.theme.MovaTextSecondary
 fun HomeScreen(
     onNavigateToTop10: () -> Unit,
     onNavigateToNewReleases: () -> Unit,
+    onNavigateToDetails: (Int) -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -74,6 +76,7 @@ fun HomeScreen(
             when (effect) {
                 HomeContract.Effect.NavigateToTop10 -> onNavigateToTop10()
                 HomeContract.Effect.NavigateToNewReleases -> onNavigateToNewReleases()
+                is HomeContract.Effect.NavigateToDetails -> onNavigateToDetails(effect.movieId)
                 is HomeContract.Effect.ShowMessage ->
                     Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
             }
@@ -174,6 +177,7 @@ private fun HomeContent(
                 HomeBanner(
                     movie = banner,
                     genres = state.bannerGenres,
+                    isInList = state.isBannerSaved,
                     onPlayClick = { onIntent(HomeContract.Intent.PlayClicked) },
                     onMyListClick = { onIntent(HomeContract.Intent.MyListClicked) }
                 )
@@ -214,6 +218,7 @@ private fun HomeContent(
 private fun HomeBanner(
     movie: Movie,
     genres: String,
+    isInList: Boolean,
     onPlayClick: () -> Unit,
     onMyListClick: () -> Unit
 ) {
@@ -284,7 +289,11 @@ private fun HomeBanner(
                     contentPadding = PaddingValues(horizontal = 24.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF35383F))
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        imageVector = if (isInList) Icons.Default.Check else Icons.Default.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(Modifier.width(6.dp))
                     Text("My List", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }

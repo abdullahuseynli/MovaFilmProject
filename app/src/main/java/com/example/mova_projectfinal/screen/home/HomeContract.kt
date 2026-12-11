@@ -10,8 +10,12 @@ class HomeContract {
         val banner: Movie? = null,
         val bannerGenres: String = "",
         val topMovies: List<Movie> = emptyList(),
-        val newReleases: List<Movie> = emptyList()
-    )
+        val newReleases: List<Movie> = emptyList(),
+        val savedIds: Set<Int> = emptySet()
+    ) {
+        val isBannerSaved: Boolean
+            get() = banner?.let { it.id in savedIds } ?: false
+    }
 
     sealed interface Intent {
         data object Retry : Intent
@@ -28,5 +32,6 @@ class HomeContract {
         data class ShowMessage(val message: String) : Effect
         data object NavigateToTop10 : Effect
         data object NavigateToNewReleases : Effect
+        data class NavigateToDetails(val movieId: Int) : Effect
     }
 }

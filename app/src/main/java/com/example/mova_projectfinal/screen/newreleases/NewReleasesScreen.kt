@@ -43,6 +43,7 @@ import com.example.mova_projectfinal.ui.theme.MovaTextSecondary
 @Composable
 fun NewReleasesScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToDetails: (Int) -> Unit,
     viewModel: NewReleasesViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -52,6 +53,7 @@ fun NewReleasesScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 NewReleasesContract.Effect.NavigateBack -> onNavigateBack()
+                is NewReleasesContract.Effect.NavigateToDetails -> onNavigateToDetails(effect.movieId)
                 is NewReleasesContract.Effect.ShowMessage ->
                     Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
             }

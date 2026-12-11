@@ -6,6 +6,8 @@ import com.example.mova_projectfinal.core.util.Resource
 import com.example.mova_projectfinal.domain.usecase.DiscoverMoviesUseCase
 import com.example.mova_projectfinal.domain.usecase.GetGenresUseCase
 import com.example.mova_projectfinal.domain.usecase.GetTrendingMoviesUseCase
+import com.example.mova_projectfinal.domain.usecase.ObserveSavedMovieIdsUseCase
+import com.example.mova_projectfinal.domain.usecase.ToggleMyListUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -20,7 +22,9 @@ import javax.inject.Inject
 class Top10ViewModel @Inject constructor(
     private val getTrendingMovies: GetTrendingMoviesUseCase,
     private val discoverMovies: DiscoverMoviesUseCase,
-    private val getGenres: GetGenresUseCase
+    private val getGenres: GetGenresUseCase,
+    private val observeSavedIds: ObserveSavedMovieIdsUseCase,
+    private val toggleMyList: ToggleMyListUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(Top10Contract.State())
@@ -34,6 +38,7 @@ class Top10ViewModel @Inject constructor(
     init {
         loadGenres()
         loadMovies()
+        observeSaved()
     }
 
     fun onIntent(intent: Top10Contract.Intent) {
@@ -51,10 +56,25 @@ class Top10ViewModel @Inject constructor(
             Top10Contract.Intent.BackClicked ->
                 sendEffect(Top10Contract.Effect.NavigateBack)
 
-            // Hədəf ekranlar hələ yoxdur
-            is Top10Contract.Intent.MovieClicked,
-            is Top10Contract.Intent.BookmarkClicked ->
-                sendEffect(Top10Contract.Effect.ShowMessage("Coming soon"))
+            is Top10Contract.Intent.MovieClicked ->
+                sendEffect(Top10Contract.Effect.NavigateToDetails(intent.movieId))
+
+            is Top10Contract.Intent.BookmarkClicked -> viewModelScope.launch {
+                val added = toggleMyList(intent.movie)
+                sendEffect(
+                    Top10Contract.Effect.ShowMessage(
+                        if (added) "Added to My List" else "Removed from My List"
+                    )
+                )
+            }
+        }
+    }
+
+    private fun observeSaved() {
+        viewModelScope.launch {
+            observeSavedIds().collect { ids ->
+                _state.update { it.copy(savedIds = ids) }
+            }
         }
     }
 
