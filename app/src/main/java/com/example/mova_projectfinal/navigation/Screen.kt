@@ -35,4 +35,10 @@ sealed interface Screen {
     data object NewReleases : Screen
     @Serializable
     data class MovieDetails(val movieId: Int) : Screen
+    @Serializable
+    data object EditProfile : Screen
+    @Serializable
+    data object DownloadSettings : Screen
+    @Serializable
+    data object Subscription : Screen
 }

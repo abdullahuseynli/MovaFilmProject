@@ -40,6 +40,7 @@ import com.example.mova_projectfinal.navigation.TabRoute
 import com.example.mova_projectfinal.screen.explore.ExploreScreen
 import com.example.mova_projectfinal.screen.home.HomeScreen
 import com.example.mova_projectfinal.screen.mylist.MyListScreen
+import com.example.mova_projectfinal.screen.profile.ProfileScreen
 import com.example.mova_projectfinal.ui.theme.MovaBackground
 import com.example.mova_projectfinal.ui.theme.MovaRed
 import com.example.mova_projectfinal.ui.theme.MovaTextSecondary
@@ -63,7 +64,11 @@ private val bottomTabs = listOf(
 fun MainScreen(
     onNavigateToTop10: () -> Unit,
     onNavigateToNewReleases: () -> Unit,
-    onNavigateToDetails: (Int) -> Unit
+    onNavigateToDetails: (Int) -> Unit,
+    onNavigateToEditProfile: () -> Unit,
+    onNavigateToDownloadSettings: () -> Unit,
+    onNavigateToSubscription: () -> Unit,
+    onLogout: () -> Unit
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -106,7 +111,14 @@ fun MainScreen(
                 )
             }
             composable<TabRoute.Download> { TabPlaceholder("Download") }
-            composable<TabRoute.Profile> { TabPlaceholder("Profile") }
+            composable<TabRoute.Profile> {
+                ProfileScreen(
+                    onNavigateToEditProfile = onNavigateToEditProfile,
+                    onNavigateToDownloadSettings = onNavigateToDownloadSettings,
+                    onNavigateToSubscription = onNavigateToSubscription,
+                    onLoggedOut = onLogout
+                )
+            }
         }
 
         HorizontalDivider(color = Color(0xFF35383F))

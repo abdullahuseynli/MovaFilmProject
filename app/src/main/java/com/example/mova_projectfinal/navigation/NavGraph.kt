@@ -12,6 +12,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mova_projectfinal.screen.LetsYouIn.LetsYouInScreen
+import com.example.mova_projectfinal.screen.downloadsettings.DownloadSettingsScreen
+import com.example.mova_projectfinal.screen.editprofile.EditProfileScreen
 import com.example.mova_projectfinal.screen.explore.ExploreScreen
 import com.example.mova_projectfinal.screen.fillprofile.FillProfileScreen
 import com.example.mova_projectfinal.screen.forgotpassword.ForgotPasswordScreen
@@ -24,6 +26,7 @@ import com.example.mova_projectfinal.screen.newreleases.NewReleasesScreen
 import com.example.mova_projectfinal.screen.onboarding.OnboardingScreen
 import com.example.mova_projectfinal.screen.register.RegisterScreen
 import com.example.mova_projectfinal.screen.splash.SplashScreen
+import com.example.mova_projectfinal.screen.subscription.SubscriptionScreen
 import com.example.mova_projectfinal.screen.top10.Top10Screen
 import com.example.mova_projectfinal.ui.theme.MovaBackground
 
@@ -137,7 +140,33 @@ fun NavGraph() {
                 onNavigateToNewReleases = { navController.navigate(Screen.NewReleases) },
                 onNavigateToDetails = { movieId ->
                     navController.navigate(Screen.MovieDetails(movieId))
+                },
+                onNavigateToEditProfile = { navController.navigate(Screen.EditProfile) },
+                onNavigateToDownloadSettings = { navController.navigate(Screen.DownloadSettings) },
+                onNavigateToSubscription = { navController.navigate(Screen.Subscription) },
+                onLogout = {
+                    navController.navigate(Screen.LetsYouIn) {
+                        popUpTo(Screen.Home) { inclusive = true }
+                    }
                 }
+            )
+        }
+
+        composable<Screen.Subscription> {
+            SubscriptionScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable<Screen.DownloadSettings> {
+            DownloadSettingsScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable<Screen.EditProfile> {
+            EditProfileScreen(
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 

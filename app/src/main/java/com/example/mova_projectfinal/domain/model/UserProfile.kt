@@ -5,5 +5,6 @@ data class UserProfile(
     val nickname: String,
     val email: String,
     val phone: String,
-    val gender: String
+    val gender: String,
+    val country: String = ""
 )
